@@ -1,0 +1,91 @@
+@page "/libros"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using Programacion_nivel_1.Models
+@inject HttpClient Http
+
+<h3>Catálogo de Libros</h3>
+
+<div style="display: flex; gap: 20px;">
+    <!-- Formulario de Alta -->
+    <div style="flex: 1; border: 1px solid #ccc; padding: 15px;">
+        <h4>Agregar Nuevo Libro</h4>
+        <EditForm Model="@nuevoLibro" OnValidSubmit="GuardarLibro">
+            <div style="margin-bottom: 10px;">
+                <label>Nombre del libro:</label>
+                <InputText @bind-Value="nuevoLibro.Nombre" style="width:100%;" />
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Autor:</label>
+                <InputText @bind-Value="nuevoLibro.Autor" style="width:100%;" />
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Año de publicación:</label>
+                <InputText @bind-Value="nuevoLibro.AnioPublicacion" style="width:100%;" />
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Editorial:</label>
+                <InputSelect @bind-Value="nuevoLibro.Editorial" style="width:100%; padding:5px;">
+                    <option value="">Seleccione...</option>
+                    <option value="Planeta">Planeta</option>
+                    <option value="Fondo de Cultura">Fondo de Cultura</option>
+                    <option value="RHM">RHM</option>
+                </InputSelect>
+            </div>
+            <button type="submit" style="background: blue; color: white; padding: 8px 15px; border: none;">Guardar Libro</button>
+        </EditForm>
+    </div>
+
+    <!-- Tabla de Consulta -->
+    <div style="flex: 2; border: 1px solid #ccc; padding: 15px;">
+        <h4>Libros Registrados</h4>
+        <table border="1" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Autor</th>
+                    <th>Año</th>
+                    <th>Editorial</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var libro in listaLibros)
+                {
+                    <tr>
+                        <td>@libro.Nombre</td>
+                        <td>@libro.Autor</td>
+                        <td>@libro.AnioPublicacion</td>
+                        <td>@libro.Editorial</td>
+                        <td>
+                            <button @onclick="() => EliminarLibro(libro.Id)" style="background: red; color: white; border: none;">Eliminar</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private Libro nuevoLibro = new();
+    private List<Libro> listaLibros = new();
+
+    protected override async Task OnInitializedAsync() => await CargarLibros();
+
+    private async Task CargarLibros() => 
+        listaLibros = await Http.GetFromJsonAsync<List<Libro>>("api/libros") ?? new();
+
+    private async Task GuardarLibro()
+    {
+        await Http.PostAsJsonAsync("api/libros", nuevoLibro);
+        nuevoLibro = new(); // Resetear formulario
+        await CargarLibros(); // Refrescar tabla
+    }
+
+    private async Task EliminarLibro(int id)
+    {
+        await Http.DeleteAsync($"api/libros/{id}");
+        await CargarLibros();
+    }
+}

@@ -1,0 +1,19 @@
+# --- Carpetas de Compilación (Fundamentales) ---
+[Bb]in/
+[Oo]bj/
+
+# --- Configuraciones y temporales de editores ---
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# --- Archivos del sistema y logs ---
+*.log
+.DS_Store
+Thumbs.db
+
+# --- Carpetas de publicación (si usas 'dotnet publish') ---
+publish/
