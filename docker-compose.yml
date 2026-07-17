@@ -1,0 +1,30 @@
+services:
+  # --- BASE DE DATOS PARA PROGRAMACION_NIVEL_1 ---
+  db-libros:
+    image: postgres:15-alpine
+    container_name: db_libros_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: tu_password_seguro
+      POSTGRES_DB: db_libros
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_libros_data:/var/lib/postgresql/data
+
+  # --- APLICACIÓN BLAZOR (PROGRAMACION_NIVEL_1) ---
+  web-libros:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web_libros_app
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=db-libros;Port=5432;Database=db_libros;Username=postgres;Password=tu_password_seguro
+    depends_on:
+      - db-libros
+
+
+volumes:
+  postgres_libros_data:

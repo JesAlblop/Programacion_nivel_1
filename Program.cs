@@ -28,4 +28,21 @@ app.MapRazorComponents<Programacion_nivel_1.Components.App>()
     .AddInteractiveServerRenderMode();
 app.MapControllers(); // Mapear rutas de controladores
 
+// Asegurar que la base de datos se cree y aplique las migraciones al iniciar
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<Programacion_nivel_1.Models.ApplicationDbContext>();
+        // Esto creará la base de datos y las tablas si no existen
+        context.Database.Migrate(); 
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocurrió un error al migrar la base de datos.");
+    }
+}
+
 app.Run();

@@ -17,3 +17,20 @@ Thumbs.db
 
 # --- Carpetas de publicación (si usas 'dotnet publish') ---
 publish/
+
+
+# Carpetas de entorno
+.env
+.vs/
+.vscode/
+.docker/
+
+# Docker
+.dockerignore
+
+bin/
+obj/
+*.user
+*.suo
+**/bin/
+**/obj/
